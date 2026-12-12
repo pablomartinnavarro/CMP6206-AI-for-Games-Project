@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class EnemyCapture : MonoBehaviour
 {
-    [SerializeField] private string enemyLabel = "un guardia";
+    [SerializeField] private string enemyLabel = "a guard";
 
     private void OnTriggerEnter(Collider other)
     {

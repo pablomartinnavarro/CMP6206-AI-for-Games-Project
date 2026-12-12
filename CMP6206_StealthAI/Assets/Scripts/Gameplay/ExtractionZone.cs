@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ExtractionZone : MonoBehaviour
 {
-    [Header("Feedback visual")]
+    [Header("Visual Feedback")]
     [SerializeField] private Renderer zoneRenderer;
     [SerializeField] private Color lockedColor = new Color(1f, 0.2f, 0.2f, 0.4f);
     [SerializeField] private Color unlockedColor = new Color(0.2f, 1f, 0.3f, 0.4f);
@@ -54,7 +54,7 @@ public class ExtractionZone : MonoBehaviour
         }
         else
         {
-            Debug.Log("[ExtractionZone] Bloqueada: necesitas las 4 tarjetas de acceso.");
+            Debug.Log("[ExtractionZone] Locked: you need all 4 access keycards.");
         }
     }
 }

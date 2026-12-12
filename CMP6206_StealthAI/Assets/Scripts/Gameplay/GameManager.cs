@@ -6,7 +6,7 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    [Header("Configuración de la misión")]
+    [Header("Mission Configuration")]
     [SerializeField] private int totalKeycards = 4;
 
     public int TotalKeycards => totalKeycards;
@@ -14,7 +14,7 @@ public class GameManager : MonoBehaviour
     public bool AllKeycardsCollected => CollectedKeycards >= totalKeycards;
     public bool IsGameEnded { get; private set; }
 
-    // Eventos para desacoplar la lógica del HUD y la zona de extracción
+    // Events to decouple gameplay logic from the HUD and extraction zone
     public event Action<int, int> OnKeycardsChanged;
     public event Action OnExtractionUnlocked;
     public event Action<string> OnGameOver;
@@ -29,7 +29,7 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
-        Time.timeScale = 1f; // Asegura que la escena arranca sin pausa tras reiniciar
+        Time.timeScale = 1f; // Ensure the scene starts unpaused after restarting
     }
 
     private void Start()
@@ -44,24 +44,24 @@ public class GameManager : MonoBehaviour
         if (IsGameEnded) return;
 
         CollectedKeycards++;
-        Debug.Log($"[GameManager] Tarjeta recogida: {CollectedKeycards}/{totalKeycards}");
+        Debug.Log($"[GameManager] Keycard collected: {CollectedKeycards}/{totalKeycards}");
         OnKeycardsChanged?.Invoke(CollectedKeycards, totalKeycards);
 
         if (AllKeycardsCollected)
         {
-            Debug.Log("[GameManager] ¡Todas las tarjetas recogidas! Zona de extracción desbloqueada.");
+            Debug.Log("[GameManager] All keycards collected! Extraction zone unlocked.");
             OnExtractionUnlocked?.Invoke();
         }
     }
 
-    public void TriggerGameOver(string capturedBy = "un guardia")
+    public void TriggerGameOver(string capturedBy = "a guard")
     {
         if (IsGameEnded) return;
 
         IsGameEnded = true;
         Time.timeScale = 0f;
-        Debug.Log($"[GameManager] GAME OVER: Capturado por {capturedBy}.");
-        OnGameOver?.Invoke($"Capturado por {capturedBy}");
+        Debug.Log($"[GameManager] GAME OVER: Captured by {capturedBy}.");
+        OnGameOver?.Invoke($"Captured by {capturedBy}");
     }
 
     public void TriggerVictory()
@@ -70,7 +70,7 @@ public class GameManager : MonoBehaviour
 
         IsGameEnded = true;
         Time.timeScale = 0f;
-        Debug.Log("[GameManager] ¡MISIÓN COMPLETADA! Extracción exitosa.");
+        Debug.Log("[GameManager] MISSION COMPLETE! Extraction successful.");
         OnVictory?.Invoke();
     }
 
