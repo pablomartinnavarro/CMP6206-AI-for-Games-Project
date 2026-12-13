@@ -23,8 +23,15 @@ public class EnemyBT : MonoBehaviour
     [Header("Pathfinding Reference")]
     [SerializeField] private Pathfinding pathfinding;
 
-    // Nodo raíz del árbol de comportamiento
+    // Root node and chase branch reference for runtime state tracking
     private BTNode rootNode;
+    private Sequence chaseSequence;
+
+    // Public read-only properties for runtime AI visualization
+    public string CurrentStateName { get; private set; } = "Patrol";
+    public float ViewRadius => viewRadius;
+    public float ViewAngle => viewAngle;
+    public LayerMask ObstacleMask => obstacleMask;
 
     private void Start()
     {
@@ -33,21 +40,23 @@ public class EnemyBT : MonoBehaviour
             pathfinding = FindFirstObjectByType<Pathfinding>();
         }
 
-        // Construcción jerárquica del árbol en memoria al iniciar
+        // Build the Behaviour Tree hierarchy in memory on start
         rootNode = SetupTree();
     }
 
     private void Update()
     {
-        // En cada frame ejecutamos un ciclo (Tick) del árbol desde la raíz
+        // Tick the Behaviour Tree from the root every frame
         if (rootNode != null)
         {
             rootNode.Evaluate();
+            bool isChasing = chaseSequence != null && chaseSequence.GetData("target") != null;
+            CurrentStateName = isChasing ? "Chase" : "Patrol";
         }
     }
 
     /*
-       ESTRUCTURA DEL ÁRBOL CONSTRUIDA:
+       BEHAVIOUR TREE STRUCTURE:
                    [ Selector (Root) ]
                       /          \
                      /            \
@@ -57,17 +66,17 @@ public class EnemyBT : MonoBehaviour
     */
     private BTNode SetupTree()
     {
-        // Rama 1: Persecución (Secuencia AND)
-        Sequence chaseSequence = new Sequence(new List<BTNode>
+        // Branch 1: Chase (AND Sequence)
+        chaseSequence = new Sequence(new List<BTNode>
         {
             new CheckPlayerInVision(transform, obstacleMask, viewRadius, viewAngle),
             new TaskChase(transform, pathfinding, chaseSpeed, rotationSpeed)
         });
 
-        // Rama 2: Patrulla (Acción individual)
+        // Branch 2: Patrol (Leaf Action)
         TaskPatrol patrolTask = new TaskPatrol(transform, pathfinding, patrolWaypoints, patrolSpeed, rotationSpeed, waypointTolerance);
 
-        // Raíz: Selector de Prioridad (OR)
+        // Root: Priority Selector (OR)
         Selector root = new Selector(new List<BTNode>
         {
             chaseSequence,
@@ -77,7 +86,7 @@ public class EnemyBT : MonoBehaviour
         return root;
     }
 
-    // Dibujo del cono de visión mediante abanico de rayos Gizmo en la vista Scene
+    // Draw the vision cone fan as Scene view Gizmos
     private void OnDrawGizmos()
     {
         Vector3 eyePos = transform.position + Vector3.up * 0.5f;

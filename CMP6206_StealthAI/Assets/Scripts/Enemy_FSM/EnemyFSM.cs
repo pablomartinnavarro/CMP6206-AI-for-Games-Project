@@ -46,6 +46,12 @@ public class EnemyFSM : MonoBehaviour
     private Transform playerTransform;
     private PlayerController playerController;
 
+    // Public read-only properties for runtime AI visualization
+    public FSMState CurrentState => currentState;
+    public float ViewRadius => viewRadius;
+    public float ViewAngle => viewAngle;
+    public LayerMask ObstacleMask => obstacleMask;
+
     private void Start()
     {
         if (pathfinding == null)
