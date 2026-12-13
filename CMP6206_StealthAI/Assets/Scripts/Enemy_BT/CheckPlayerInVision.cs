@@ -8,7 +8,7 @@ public class CheckPlayerInVision : BTNode
     private LayerMask obstacleMask;
     private float viewRadius;
     private float viewAngle;
-    private float closeContactRadius = 2.0f; // Detección física inmediata en 360 grados
+    private float closeContactRadius = 2.0f; // Immediate 360-degree proximity detection
 
     public CheckPlayerInVision(Transform enemyTransform, LayerMask obstacleMask, float viewRadius, float viewAngle, float closeContactRadius = 2.0f)
     {
@@ -39,7 +39,7 @@ public class CheckPlayerInVision : BTNode
         Vector3 dirToTarget = (targetPos - eyePos).normalized;
         float dstToTarget = Vector3.Distance(eyePos, targetPos);
 
-        // 1. Contacto a quemarropa: a menos de 2 metros te detecta en 360° si no hay un muro en medio
+        // 1. Close-range proximity: detect in 360 degrees within 2 metres if unobstructed
         if (dstToTarget <= closeContactRadius)
         {
             if (!Physics.Raycast(eyePos, dirToTarget, dstToTarget, obstacleMask))
@@ -50,7 +50,7 @@ public class CheckPlayerInVision : BTNode
             }
         }
 
-        // 2. Detección auditiva: si corres o caminas dentro del radio de ruido
+        // 2. Acoustic detection: detect if the player moves within their current noise radius
         if (playerController != null && dstToTarget <= playerController.currentNoiseRadius)
         {
             parent.SetData("target", playerTransform);
@@ -58,7 +58,7 @@ public class CheckPlayerInVision : BTNode
             return state;
         }
 
-        // 3. Cono de visión frontal angular
+        // 3. Frontal angular vision cone
         if (dstToTarget <= viewRadius)
         {
             if (Vector3.Angle(enemyTransform.forward, dirToTarget) < viewAngle / 2f)

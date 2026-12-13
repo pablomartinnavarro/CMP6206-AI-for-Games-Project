@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// Los tres estados fundamentales de retorno de cualquier nodo en un Behaviour Tree
+// The three fundamental return states for any Behaviour Tree node
 public enum NodeState
 {
     RUNNING,
@@ -10,16 +10,16 @@ public enum NodeState
 
 public abstract class BTNode
 {
-    // Estado actual del nodo tras su última evaluación
+    // Current state of the node after its last evaluation
     protected NodeState state;
 
-    // Referencia al nodo padre en la jerarquía del árbol
+    // Reference to the parent node in the tree hierarchy
     public BTNode parent;
 
-    // Lista de nodos hijos (utilizada por Composites como Selector y Sequence)
+    // List of child nodes (used by composite nodes such as Selector and Sequence)
     protected List<BTNode> children = new List<BTNode>();
 
-    // Diccionario compartido en memoria ("Blackboard") para intercambiar datos entre nodos
+    // Shared in-memory dictionary ("Blackboard") to exchange data between nodes
     private Dictionary<string, object> dataContext = new Dictionary<string, object>();
 
     public BTNode()
@@ -35,23 +35,23 @@ public abstract class BTNode
         }
     }
 
-    // Vincula un nodo hijo asignándole este nodo como su padre
+    // Attaches a child node and assigns this node as its parent
     private void Attach(BTNode child)
     {
         child.parent = this;
         children.Add(child);
     }
 
-    // Método virtual puro: cada nodo hijo implementará aquí su propia lógica matemática
+    // Abstract evaluation method implemented by each concrete node
     public abstract NodeState Evaluate();
 
-    // Almacena un dato en la memoria del árbol (ej. la última posición donde se vio al jugador)
+    // Stores a value in the tree's blackboard memory (e.g., detected target reference)
     public void SetData(string key, object value)
     {
         dataContext[key] = value;
     }
 
-    // Recupera un dato buscando hacia arriba en la jerarquía hasta la raíz
+    // Retrieves a value by searching upwards through the hierarchy to the root
     public object GetData(string key)
     {
         if (dataContext.TryGetValue(key, out object value))
@@ -70,7 +70,7 @@ public abstract class BTNode
         return null;
     }
 
-    // Elimina un dato de la memoria cuando ya no es válido
+    // Removes a value from blackboard memory when it is no longer valid
     public bool ClearData(string key)
     {
         if (dataContext.ContainsKey(key))

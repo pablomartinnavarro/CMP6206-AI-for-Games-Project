@@ -12,7 +12,7 @@ public class Selector : BTNode
             switch (node.Evaluate())
             {
                 case NodeState.FAILURE:
-                    // Si este comportamiento no se puede cumplir, probamos el siguiente hijo
+                    // If this branch cannot succeed, evaluate the next child
                     continue;
                 case NodeState.SUCCESS:
                     state = NodeState.SUCCESS;
@@ -25,7 +25,7 @@ public class Selector : BTNode
             }
         }
 
-        // Si todos los hijos fallaron, el selector entero falla
+        // All child branches failed
         state = NodeState.FAILURE;
         return state;
     }

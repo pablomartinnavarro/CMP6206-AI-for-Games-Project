@@ -38,7 +38,7 @@ public class TaskChase : BTNode
             new Vector2(targetTransform.position.x, targetTransform.position.z)
         );
 
-        // Si está a quemarropa (< 1.2 m), empujar directamente contra el jugador sin esperar a A*
+        // At close range (< 1.2 m), move directly toward the player without waiting for A*
         if (flatDistance <= 1.2f)
         {
             Vector3 directDir = (targetTransform.position - enemyTransform.position).normalized;
@@ -55,7 +55,7 @@ public class TaskChase : BTNode
             return state;
         }
 
-        // Recalcular ruta periódicamente
+        // Recalculate A* path periodically
         repathTimer += Time.deltaTime;
         if (repathTimer >= RepathInterval || currentPath == null)
         {
@@ -63,7 +63,7 @@ public class TaskChase : BTNode
             currentPath = pathfinding.FindPath(enemyTransform.position, targetTransform.position);
             pathIndex = 0;
 
-            // Si están en la misma celda de la cuadrícula, asignar la posición continua directamente
+            // If both are inside the same grid cell, head directly to the target's continuous position
             if (currentPath == null || currentPath.Count == 0)
             {
                 currentPath = new List<Vector3> { targetTransform.position };
@@ -71,7 +71,7 @@ public class TaskChase : BTNode
             }
         }
 
-        // Seguir los waypoints calculados por A*
+        // Follow waypoints computed by A*
         if (currentPath != null && pathIndex < currentPath.Count)
         {
             Vector3 targetPoint = currentPath[pathIndex];

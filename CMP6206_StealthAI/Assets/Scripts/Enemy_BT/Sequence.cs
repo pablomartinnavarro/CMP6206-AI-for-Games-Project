@@ -12,14 +12,14 @@ public class Sequence : BTNode
             switch (node.Evaluate())
             {
                 case NodeState.FAILURE:
-                    // Si un paso falla, se interrumpe toda la secuencia
+                    // If any step fails, abort the entire sequence
                     state = NodeState.FAILURE;
                     return state;
                 case NodeState.SUCCESS:
-                    // Si este paso tuvo éxito, pasamos a evaluar el siguiente en el próximo ciclo
+                    // Step succeeded; continue evaluating the next child
                     continue;
                 case NodeState.RUNNING:
-                    // Si el paso está en proceso, la secuencia espera a que termine
+                    // Step is still in progress; wait for it to finish
                     state = NodeState.RUNNING;
                     return state;
                 default:
@@ -28,7 +28,7 @@ public class Sequence : BTNode
             }
         }
 
-        // Todos los pasos se han completado con éxito
+        // All steps in the sequence succeeded
         state = NodeState.SUCCESS;
         return state;
     }

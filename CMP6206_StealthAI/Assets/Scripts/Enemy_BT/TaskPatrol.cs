@@ -34,7 +34,7 @@ public class TaskPatrol : BTNode
 
         Transform targetWaypoint = waypoints[currentWaypointIndex];
 
-        // 1. Si no hay camino calculado o ya llegamos al final del camino actual, pedir nueva ruta A*
+        // 1. Request a new A* path if there is no active path or we reached the end of it
         if (currentPath == null || pathIndex >= currentPath.Count)
         {
             currentPath = pathfinding.FindPath(enemyTransform.position, targetWaypoint.position);
@@ -42,14 +42,14 @@ public class TaskPatrol : BTNode
 
             if (currentPath == null || currentPath.Count == 0)
             {
-                // Si estamos en la misma celda que el waypoint, pasar de inmediato al siguiente
+                // Already in the same grid cell as the waypoint; advance to the next one
                 currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
                 state = NodeState.SUCCESS;
                 return state;
             }
         }
 
-        // 2. Desplazamiento cinemático nodo a nodo
+        // 2. Kinematic node-by-node movement
         Vector3 targetPoint = currentPath[pathIndex];
         targetPoint.y = enemyTransform.position.y;
 
@@ -62,14 +62,14 @@ public class TaskPatrol : BTNode
             enemyTransform.rotation = Quaternion.Slerp(enemyTransform.rotation, targetRot, rotationSpeed * Time.deltaTime);
         }
 
-        // Comprobar avance al siguiente nodo de la cuadrícula
+        // Advance to the next grid node when close enough
         if (Vector2.Distance(new Vector2(enemyTransform.position.x, enemyTransform.position.z),
                              new Vector2(targetPoint.x, targetPoint.z)) < 0.35f)
         {
             pathIndex++;
         }
 
-        // Comprobar llegada al punto final de la patrulla
+        // Check arrival at the patrol waypoint
         if (Vector2.Distance(new Vector2(enemyTransform.position.x, enemyTransform.position.z),
                              new Vector2(targetWaypoint.position.x, targetWaypoint.position.z)) <= waypointTolerance)
         {
@@ -79,7 +79,7 @@ public class TaskPatrol : BTNode
             return state;
         }
 
-        // Mientras siga en tránsito, la tarea permanece activa
+        // Keep the task running while in transit
         state = NodeState.RUNNING;
         return state;
     }

@@ -16,14 +16,14 @@ public class EnemyFSM : MonoBehaviour
     [Header("Movement Speeds")]
     [SerializeField] private float patrolSpeed = 2.5f;
     [SerializeField] private float chaseSpeed = 4.0f;
-    [SerializeField] private float rotationSpeed = 10.0f; // Giro más ágil para no desorientarse
+    [SerializeField] private float rotationSpeed = 10.0f; // Responsive turning to avoid losing orientation
     [SerializeField] private float waypointTolerance = 1.2f;
 
     [Header("Perception - Vision Cone")]
     [SerializeField] private float viewRadius = 12.0f;
     [Range(0, 360)]
     [SerializeField] private float viewAngle = 90.0f;
-    [SerializeField] private int rayCount = 30; // Densidad de rayos en el abanico visual
+    [SerializeField] private int rayCount = 30; // Ray density for the vision cone fan
     [SerializeField] private LayerMask targetMask;
     [SerializeField] private LayerMask obstacleMask;
 
@@ -122,7 +122,7 @@ public class EnemyFSM : MonoBehaviour
         {
             if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2f)
             {
-                // Comprobar si hay un obstáculo intermedio entre los ojos del guardia y el jugador
+                // Check if an obstacle blocks line of sight between the guard's eyes and the player
                 if (!Physics.Raycast(eyePos, dirToTarget, dstToTarget, obstacleMask))
                 {
                     return true;
@@ -252,7 +252,7 @@ public class EnemyFSM : MonoBehaviour
     {
         Vector3 eyePos = transform.position + Vector3.up * 0.5f;
 
-        // 1. DIBUJAR EL ABANICO DE RAYOS CÓNICO (FOV Fan)
+        // 1. Draw the conical raycast fan (FOV Fan)
         float startAngle = -viewAngle / 2f;
         float angleStep = viewAngle / rayCount;
 
@@ -261,21 +261,21 @@ public class EnemyFSM : MonoBehaviour
             float currentAngle = startAngle + (angleStep * i);
             Vector3 rayDir = DirFromAngle(currentAngle, false);
 
-            // Capas combinadas: obstáculos físicos y el propio jugador
+            // Combined layers: physical obstacles and the player
             int combinedMask = obstacleMask;
             if (targetMask.value != 0) combinedMask |= targetMask.value;
 
             RaycastHit hit;
             if (Physics.Raycast(eyePos, rayDir, out hit, viewRadius, combinedMask))
             {
-                // Si el rayo impacta contra el jugador, se vuelve rojo
+                // Highlight the ray in red if it hits the player
                 if (hit.collider.CompareTag("Player"))
                 {
                     Gizmos.color = Color.red;
                 }
                 else
                 {
-                    // Si impacta contra un muro o caja, se corta en el punto de contacto en amarillo
+                    // Clip the ray at the impact point in yellow if it hits a wall or crate
                     Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.45f);
                 }
                 Gizmos.DrawLine(eyePos, hit.point);
@@ -283,13 +283,13 @@ public class EnemyFSM : MonoBehaviour
             }
             else
             {
-                // Rayo libre que no colisiona con nada en verde tenue
+                // Unobstructed ray in translucent green
                 Gizmos.color = new Color(0.2f, 1f, 0.2f, 0.25f);
                 Gizmos.DrawLine(eyePos, eyePos + rayDir * viewRadius);
             }
         }
 
-        // 2. DIBUJAR LA RUTA DE NODOS A* CALCULADA
+        // 2. Draw the calculated A* node path
         if (currentPath != null)
         {
             Gizmos.color = (currentState == FSMState.Chase) ? Color.red : Color.cyan;

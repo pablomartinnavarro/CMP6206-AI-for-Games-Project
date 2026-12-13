@@ -19,7 +19,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Vector3 standingCenter = new Vector3(0f, 0f, 0f);
     [SerializeField] private Vector3 crouchCenter = new Vector3(0f, -0.5f, 0f);
     [SerializeField] private float cameraStandingY = 0.6f;
-    [SerializeField] private float cameraCrouchY = 0.0f; // Equivale a 1 m de altura respecto al suelo
+    [SerializeField] private float cameraCrouchY = 0.0f; // Equivalent to 1 m above the floor
 
     [Header("Stealth & Noise System")]
     public float currentNoiseRadius = 0f;
@@ -36,7 +36,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
-        // Asegurar configuración base del CharacterController
+        // Ensure default standing CharacterController dimensions
         characterController.height = standingHeight;
         characterController.center = standingCenter;
     }
@@ -61,6 +61,9 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // Freeze look and movement input once the match ends so the player can click Restart cleanly
+        if (GameManager.Instance != null && GameManager.Instance.IsGameEnded) return;
+
         HandleMouseLook();
         HandleCrouch();
         HandleMovement();
@@ -89,7 +92,7 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(moveDirection * Time.deltaTime);
 
-        // Radio sonoro para los sensores acústicos de la IA
+        // Update noise radius for enemy acoustic sensors
         bool isMoving = move.sqrMagnitude > 0.01f;
         if (!isMoving)
         {
@@ -126,8 +129,8 @@ public class PlayerController : MonoBehaviour
     private void SetCrouchState(bool crouch)
     {
         isCrouching = crouch;
-        
-        // Mantener la base del cilindro fija en el suelo:
+
+        // Keep the base of the capsule anchored to the floor
         characterController.height = isCrouching ? crouchHeight : standingHeight;
         characterController.center = isCrouching ? crouchCenter : standingCenter;
 

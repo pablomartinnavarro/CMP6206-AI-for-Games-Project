@@ -2,18 +2,18 @@ using UnityEngine;
 
 public class PathNode
 {
-    // Estado y posición
+    // State and grid coordinates
     public bool walkable;
     public Vector3 worldPosition;
     public int gridX;
     public int gridY;
 
-    // Costes del algoritmo A*
-    public int gCost; // Distancia desde el nodo inicial
-    public int hCost; // Heurística: distancia estimada hasta el objetivo
-    public PathNode parent; // Nodo previo para reconstruir el camino óptimo
+    // A* algorithm costs
+    public int gCost;       // Distance from the starting node
+    public int hCost;       // Heuristic: estimated distance to the target node
+    public PathNode parent; // Previous node used to reconstruct the optimal path
 
-    // Función de evaluación f(n) = g(n) + h(n)
+    // Evaluation function: f(n) = g(n) + h(n)
     public int FCost => gCost + hCost;
 
     public PathNode(bool walkable, Vector3 worldPosition, int gridX, int gridY)

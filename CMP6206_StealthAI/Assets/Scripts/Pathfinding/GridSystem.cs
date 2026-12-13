@@ -32,21 +32,21 @@ public class GridSystem : MonoBehaviour
     {
         grid = new PathNode[gridSizeX, gridSizeY];
 
-        // Punto de origen inferior izquierdo (esquina suroeste) de la cuadrícula en coordenadas del mundo
-        Vector3 worldBottomLeft = transform.position 
-            - Vector3.right * (gridWorldSize.x / 2f) 
+        // Bottom-left (southwest) origin corner of the grid in world coordinates
+        Vector3 worldBottomLeft = transform.position
+            - Vector3.right * (gridWorldSize.x / 2f)
             - Vector3.forward * (gridWorldSize.y / 2f);
 
         for (int x = 0; x < gridSizeX; x++)
         {
             for (int y = 0; y < gridSizeY; y++)
             {
-                // Posición central tridimensional de cada celda
-                Vector3 worldPoint = worldBottomLeft 
-                    + Vector3.right * (x * nodeDiameter + nodeRadius) 
+                // 3D world center position for each cell
+                Vector3 worldPoint = worldBottomLeft
+                    + Vector3.right * (x * nodeDiameter + nodeRadius)
                     + Vector3.forward * (y * nodeDiameter + nodeRadius);
 
-                // Comprobación de colisiones con obstáculos mediante físicas
+                // Physics overlap check against obstacle colliders
                 bool walkable = !Physics.CheckSphere(worldPoint, nodeRadius * 0.9f, unwalkableMask);
 
                 grid[x, y] = new PathNode(walkable, worldPoint, x, y);
@@ -54,7 +54,7 @@ public class GridSystem : MonoBehaviour
         }
     }
 
-    // Devuelve los 8 vecinos inmediatos (ortogonales y diagonales) de un nodo
+    // Returns the 8 surrounding neighbours (orthogonal and diagonal) of a node
     public List<PathNode> GetNeighbours(PathNode node)
     {
         List<PathNode> neighbours = new List<PathNode>();
@@ -78,7 +78,7 @@ public class GridSystem : MonoBehaviour
         return neighbours;
     }
 
-    // Mapea cualquier posición 3D continua de Unity a la celda discreta correspondiente de la matriz
+    // Maps any continuous 3D Unity world position to its corresponding discrete grid cell
     public PathNode NodeFromWorldPoint(Vector3 worldPosition)
     {
         float percentX = (worldPosition.x - transform.position.x + gridWorldSize.x / 2f) / gridWorldSize.x;
@@ -95,10 +95,10 @@ public class GridSystem : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        // Delimitador exterior de la cuadrícula
+        // Outer boundary wire cube for the grid
         Gizmos.DrawWireCube(transform.position, new Vector3(gridWorldSize.x, 1f, gridWorldSize.y));
 
-        // Dibujar cada celda durante la ejecución: blanco (caminable) y rojo (obstáculo)
+        // Draw each cell at runtime: white (walkable) and red (blocked)
         if (grid != null && displayGridGizmos)
         {
             foreach (PathNode n in grid)

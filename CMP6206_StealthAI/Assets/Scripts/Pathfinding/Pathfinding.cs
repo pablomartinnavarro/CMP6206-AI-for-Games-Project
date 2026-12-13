@@ -1,5 +1,3 @@
-using UnityEngine;
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -29,11 +27,11 @@ public class Pathfinding : MonoBehaviour
 
         while (openSet.Count > 0)
         {
-            // Seleccionar el nodo con menor F Cost (o menor H Cost en caso de empate)
+            // Select the node with the lowest F Cost (or lowest H Cost as a tie-breaker)
             PathNode currentNode = openSet[0];
             for (int i = 1; i < openSet.Count; i++)
             {
-                if (openSet[i].FCost < currentNode.FCost || 
+                if (openSet[i].FCost < currentNode.FCost ||
                    (openSet[i].FCost == currentNode.FCost && openSet[i].hCost < currentNode.hCost))
                 {
                     currentNode = openSet[i];
@@ -43,13 +41,13 @@ public class Pathfinding : MonoBehaviour
             openSet.Remove(currentNode);
             closedSet.Add(currentNode);
 
-            // Objetivo alcanzado: reconstruir y devolver la ruta
+            // Target reached: reconstruct and return the path
             if (currentNode == targetNode)
             {
                 return RetracePath(startNode, targetNode);
             }
 
-            // Evaluar los 8 vecinos inmediatos
+            // Evaluate the 8 surrounding neighbours
             foreach (PathNode neighbour in grid.GetNeighbours(currentNode))
             {
                 if (!neighbour.walkable || closedSet.Contains(neighbour))
@@ -57,7 +55,7 @@ public class Pathfinding : MonoBehaviour
                     continue;
                 }
 
-                // Coste acumulado para llegar al vecino a través del nodo actual
+                // Accumulated movement cost to reach this neighbour through the current node
                 int newMovementCostToNeighbour = currentNode.gCost + GetDistance(currentNode, neighbour);
                 if (newMovementCostToNeighbour < neighbour.gCost || !openSet.Contains(neighbour))
                 {
@@ -73,10 +71,10 @@ public class Pathfinding : MonoBehaviour
             }
         }
 
-        return null; // No existe camino transitable
+        return null; // No walkable path exists
     }
 
-    // Reconstrucción del camino trazando los punteros parent en orden inverso
+    // Reconstruct the path by following parent pointers in reverse order
     private List<Vector3> RetracePath(PathNode startNode, PathNode endNode)
     {
         List<Vector3> waypoints = new List<Vector3>();
@@ -92,7 +90,7 @@ public class Pathfinding : MonoBehaviour
         return waypoints;
     }
 
-    // Heurística de distancia octil/diagonal (10 para ortogonal, 14 para diagonal: ~10 * sqrt(2))
+    // Octile/diagonal distance heuristic (10 for orthogonal, 14 for diagonal: ~10 * sqrt(2))
     private int GetDistance(PathNode nodeA, PathNode nodeB)
     {
         int dstX = Mathf.Abs(nodeA.gridX - nodeB.gridX);
