@@ -45,6 +45,7 @@ public class EnemyFSM : MonoBehaviour
 
     private Transform playerTransform;
     private PlayerController playerController;
+    private Animator animator; // Animation: referencia al Animator del hijo (Guard_Swat)
 
     // Public read-only properties for runtime AI visualization
     public FSMState CurrentState => currentState;
@@ -54,6 +55,8 @@ public class EnemyFSM : MonoBehaviour
 
     private void Start()
     {
+        animator = GetComponentInChildren<Animator>(); // Animation: busca el Animator en los hijos
+
         if (pathfinding == null)
         {
             pathfinding = FindFirstObjectByType<Pathfinding>();
@@ -222,9 +225,15 @@ public class EnemyFSM : MonoBehaviour
 
     private void FollowCurrentPath()
     {
-        if (currentPath == null || pathIndex >= currentPath.Count) return;
+        if (currentPath == null || pathIndex >= currentPath.Count)
+        {
+            if (animator != null) animator.SetFloat("Speed", 0f); // Animation: parado -> Idle
+            return;
+        }
 
         float currentSpeed = (currentState == FSMState.Chase) ? chaseSpeed : patrolSpeed;
+        if (animator != null) animator.SetFloat("Speed", currentSpeed); // Animation: 2.5 -> Walk, 4.0 -> Run
+
         Vector3 targetPoint = currentPath[pathIndex];
         targetPoint.y = transform.position.y;
 

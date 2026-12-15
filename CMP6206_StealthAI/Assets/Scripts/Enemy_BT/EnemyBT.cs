@@ -27,6 +27,9 @@ public class EnemyBT : MonoBehaviour
     private BTNode rootNode;
     private Sequence chaseSequence;
 
+    // Animation: referencia al Animator del hijo (Guard_Vanguard)
+    private Animator animator;
+
     // Public read-only properties for runtime AI visualization
     public string CurrentStateName { get; private set; } = "Patrol";
     public float ViewRadius => viewRadius;
@@ -35,6 +38,9 @@ public class EnemyBT : MonoBehaviour
 
     private void Start()
     {
+        // Animation: busca el Animator dentro de Guard_Vanguard
+        animator = GetComponentInChildren<Animator>();
+
         if (pathfinding == null)
         {
             pathfinding = FindFirstObjectByType<Pathfinding>();
@@ -52,6 +58,14 @@ public class EnemyBT : MonoBehaviour
             rootNode.Evaluate();
             bool isChasing = chaseSequence != null && chaseSequence.GetData("target") != null;
             CurrentStateName = isChasing ? "Chase" : "Patrol";
+
+            // Animation: envía la velocidad directamente según el estado (igual que en EnemyFSM)
+            if (animator != null)
+            {
+                bool hasPatrolRoute = patrolWaypoints != null && patrolWaypoints.Length > 0;
+                float animSpeed = isChasing ? chaseSpeed : (hasPatrolRoute ? patrolSpeed : 0f);
+                animator.SetFloat("Speed", animSpeed);
+            }
         }
     }
 
