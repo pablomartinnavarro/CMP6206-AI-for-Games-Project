@@ -27,8 +27,9 @@ public class EnemyBT : MonoBehaviour
     private BTNode rootNode;
     private Sequence chaseSequence;
 
-    // Animation: referencia al Animator del hijo (Guard_Vanguard)
+    // Animation and audio state tracking
     private Animator animator;
+    private bool wasChasing = false;
 
     // Public read-only properties for runtime AI visualization
     public string CurrentStateName { get; private set; } = "Patrol";
@@ -38,7 +39,7 @@ public class EnemyBT : MonoBehaviour
 
     private void Start()
     {
-        // Animation: busca el Animator dentro de Guard_Vanguard
+        // Locate the Animator component on the child character model (Guard_Vanguard)
         animator = GetComponentInChildren<Animator>();
 
         if (pathfinding == null)
@@ -59,7 +60,14 @@ public class EnemyBT : MonoBehaviour
             bool isChasing = chaseSequence != null && chaseSequence.GetData("target") != null;
             CurrentStateName = isChasing ? "Chase" : "Patrol";
 
-            // Animation: envía la velocidad directamente según el estado (igual que en EnemyFSM)
+            // Sound: trigger alert SFX only on the exact frame the guard enters Chase
+            if (isChasing && !wasChasing)
+            {
+                if (SoundManager.Instance != null) SoundManager.Instance.PlayAlertSound();
+            }
+            wasChasing = isChasing;
+
+            // Animation: drive Animator speed directly based on current BT state
             if (animator != null)
             {
                 bool hasPatrolRoute = patrolWaypoints != null && patrolWaypoints.Length > 0;

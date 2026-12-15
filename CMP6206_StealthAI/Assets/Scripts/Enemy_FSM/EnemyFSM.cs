@@ -196,13 +196,25 @@ public class EnemyFSM : MonoBehaviour
     {
         if (currentState == newState) return;
 
+        FSMState previousState = currentState; // Sound: guardamos el estado anterior
         currentState = newState;
         pathRecalculateTimer = 0f;
 
-        if (currentState == FSMState.Investigate)
+        if (currentState == FSMState.Chase)
+        {
+            // Sound: alerta aguda cuando Swat te detecta visualmente
+            if (SoundManager.Instance != null) SoundManager.Instance.PlayAlertSound();
+        }
+        else if (currentState == FSMState.Investigate)
         {
             searchTimer = 0f;
             RequestNewPath(lastKnownPosition);
+
+            // Sound: tono de sospecha solo cuando pasa de Patrol a Investigate al oírte
+            if (previousState == FSMState.Patrol && SoundManager.Instance != null)
+            {
+                SoundManager.Instance.PlayInvestigateSound();
+            }
         }
     }
 
