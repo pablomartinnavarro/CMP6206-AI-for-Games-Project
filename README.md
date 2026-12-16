@@ -6,6 +6,7 @@
 **Engine:** Unity 6 (`6000.6.3f1`, Built-in 3D Render Pipeline)  
 **Language:** C#  
 **Navigation Paradigm:** Custom Grid-Based Spatial Graph + Octile A* Pathfinding (zero `NavMesh` dependency)
+**Kanban Board:** [CMP6206 Stealth AI Development](https://github.com/users/pablomartinnavarro/projects/1)
 
 ---
 
